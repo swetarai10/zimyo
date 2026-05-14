@@ -1,0 +1,31 @@
+{
+  "week": "W19-2026",
+  "generated_on": "2026-05-13",
+  "schedule": {
+    "2026-05-11": {
+      "skip": false,
+      "clock_in": "12:49",
+      "clock_out": "19:16"
+    },
+    "2026-05-12": {
+      "skip": false,
+      "clock_in": "11:54",
+      "clock_out": "18:14"
+    },
+    "2026-05-13": {
+      "skip": false,
+      "clock_in": "12:29",
+      "clock_out": "17:59"
+    },
+    "2026-05-14": {
+      "skip": false,
+      "clock_in": "12:59",
+      "clock_out": "19:19"
+    },
+    "2026-05-15": {
+      "skip": false,
+      "clock_in": "12:53",
+      "clock_out": "18:43"
+    }
+  }
+}

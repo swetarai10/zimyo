@@ -1,0 +1,89 @@
+# .github/workflows/clock-in-out.yml
+#
+# ┌─────────────────────────────────────────────────────────────────────────┐
+# │  Zimyo Auto Attendance — GitHub Actions                                 │
+# │                                                                         │
+# │  ── Secrets (Settings → Secrets → Actions) ─────────────────────────── │
+# │  ZIMYO_USERNAME   your Zimyo login email                                │
+# │  ZIMYO_PASSWORD   your Zimyo password                                   │
+# │  ZIMYO_EMP_ID     your employee ID (integer)                            │
+# │  MAIL_USERNAME    Gmail address used to send alerts  e.g. you@gmail.com │
+# │  MAIL_PASSWORD    Gmail App Password (16-char, not your real password)  │
+# │  MAIL_TO          Recipient email  (optional — defaults to MAIL_USERNAME)│
+# │                                                                         │
+# │  ── Variable (Settings → Variables → Actions) ──────────────────────── │
+# │  SKIP_DATES       e.g. 2026-05-20,2026-06-01  (leave/WFH/holiday)      │
+# │                                                                         │
+# │  ── cron-job.org setup (3 jobs) ────────────────────────────────────── │
+# │  Schedule gen → 0 1 * * 1     (Mon 06:30 IST)                          │
+# │                 body: {"event_type": "generate-schedule"}               │
+# │  Clock-in    → 30 6 * * 1-5   (Mon–Fri 12:00 IST, start of window)    │
+# │                 body: {"event_type": "clock-in-trigger"}                │
+# │  Clock-out   → 0 13 * * 1-5   (Mon–Fri 18:30 IST, after longest shift) │
+# │                 body: {"event_type": "clock-out-trigger"}               │
+# └─────────────────────────────────────────────────────────────────────────┘
+
+name: Zimyo Auto Attendance
+
+on:
+  repository_dispatch:
+    types: [clock-in-trigger, clock-out-trigger]
+
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Action to perform"
+        required: true
+        default: "status"
+        type: choice
+        options:
+          - clock-in
+          - clock-out
+          - status
+
+jobs:
+  attendance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 480   # 8 hours — covers full wait until scheduled time
+
+    steps:
+      # ── 1. Checkout ──────────────────────────────────────────────────────────
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ── 2. Python ────────────────────────────────────────────────────────────
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # ── 3. Dependencies ──────────────────────────────────────────────────────
+      - name: Install dependencies
+        run: pip install requests python-dotenv
+
+      # ── 4. Determine command ─────────────────────────────────────────────────
+      - name: Determine clock action
+        id: action
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "cmd=${{ github.event.inputs.action }}" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event.action }}" = "clock-in-trigger" ]; then
+            echo "cmd=clock-in"  >> $GITHUB_OUTPUT
+          else
+            echo "cmd=clock-out" >> $GITHUB_OUTPUT
+          fi
+
+      # ── 5. Run script ─────────────────────────────────────────────────────
+      - name: Execute Zimyo clock script
+        env:
+          ZIMYO_USERNAME: ${{ secrets.ZIMYO_USERNAME }}
+          ZIMYO_PASSWORD: ${{ secrets.ZIMYO_PASSWORD }}
+          ZIMYO_EMP_ID:   ${{ secrets.ZIMYO_EMP_ID }}
+          MAIL_USERNAME:  ${{ secrets.MAIL_USERNAME }}
+          MAIL_PASSWORD:  ${{ secrets.MAIL_PASSWORD }}
+          MAIL_TO:        ${{ secrets.MAIL_TO }}
+          SKIP_DATES:     ${{ vars.SKIP_DATES }}
+        run: |
+          CMD="${{ steps.action.outputs.cmd }}"
+          echo "▶  Running: python main.py $CMD"
+          python main.py "$CMD"

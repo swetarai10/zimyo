@@ -1,0 +1,39 @@
+# .github/workflows/generate_schedule.yml
+#
+# Runs every Monday to generate the week's random punch schedule.
+# Commits schedule.json to the repo so clock-in/out jobs can read it.
+#
+# ── cron-job.org setup (1 job) ────────────────────────────────────────────
+#  URL      : https://api.github.com/repos/simpleneerajmynx/zimyo_attendance/dispatches
+#  Schedule : 0 1 * * 1  (Mon 01:00 UTC = 06:30 IST)
+#  Body     : {"event_type": "generate-schedule"}
+# ─────────────────────────────────────────────────────────────────────────
+
+name: Generate Weekly Schedule
+
+on:
+  repository_dispatch:
+    types: [generate-schedule]
+  workflow_dispatch:   # allow manual run anytime
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: write   # needed to commit schedule.json back to repo
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Generate and commit schedule
+        env:
+          SKIP_DATES: ${{ vars.SKIP_DATES }}
+        run: python generate_schedule.py

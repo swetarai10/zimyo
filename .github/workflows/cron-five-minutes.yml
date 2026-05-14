@@ -1,0 +1,27 @@
+# .github/workflows/test_cron.yml
+#
+# Runs every 5 minutes to verify cron triggering works.
+# DELETE this file once you've confirmed scheduled workflows fire correctly.
+
+name: Test Cron Trigger
+
+on:
+  repository_dispatch:
+    types: [cron-trigger]
+  workflow_dispatch:
+
+jobs:
+  test-cron:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run test script
+        run: python test_cron.py
