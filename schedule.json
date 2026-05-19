@@ -1,31 +1,31 @@
 {
-  "week": "W19-2026",
-  "generated_on": "2026-05-13",
+  "week": "W20-2026",
+  "generated_on": "2026-05-19",
   "schedule": {
-    "2026-05-11": {
+    "2026-05-18": {
+      "skip": false,
+      "clock_in": "12:50",
+      "clock_out": "17:50"
+    },
+    "2026-05-19": {
+      "skip": false,
+      "clock_in": "12:01",
+      "clock_out": "17:02"
+    },
+    "2026-05-20": {
       "skip": false,
       "clock_in": "12:49",
-      "clock_out": "19:16"
+      "clock_out": "17:58"
     },
-    "2026-05-12": {
+    "2026-05-21": {
       "skip": false,
       "clock_in": "11:54",
-      "clock_out": "18:14"
+      "clock_out": "17:03"
     },
-    "2026-05-13": {
+    "2026-05-22": {
       "skip": false,
-      "clock_in": "12:29",
-      "clock_out": "17:59"
-    },
-    "2026-05-14": {
-      "skip": false,
-      "clock_in": "12:59",
-      "clock_out": "19:19"
-    },
-    "2026-05-15": {
-      "skip": false,
-      "clock_in": "12:53",
-      "clock_out": "18:43"
+      "clock_in": "11:51",
+      "clock_out": "16:51"
     }
   }
 }
